@@ -1,0 +1,59 @@
+glot 0.3
+
+/// ZigZag: joins swing points with straight lines, ignoring moves smaller than a multiple of
+/// ATR. The last leg keeps extending until price reverses by the threshold, so the newest
+/// line can still change; older lines are final.
+///
+/// Category: Structure
+/// Level: Advanced
+/// Features: var state machine, line.new and line.set_xy2 on a kept handle
+indicator "ZigZag" (overlay = true)
+
+input reversal = 3.0 (title = "Reversal in ATRs", min = 0.5, step = 0.1)
+
+let atr = ta.atr(14)
+
+var dir = 0                  // 1 = leg up in progress, -1 = leg down, 0 = start
+var pivotPrice = low          // where the current leg started
+var pivotBar = 0
+var extPrice = high           // the extreme of the current leg so far
+var extBar = 0
+var leg: Line? = na
+
+if atr is not na {
+    if dir == 0 {
+        dir = 1
+        pivotPrice = low
+        pivotBar = bar_index
+        extPrice = high
+        extBar = bar_index
+        leg = line.new(pivotBar, pivotPrice, extBar, extPrice, color = color.accent, width = 2)
+    } else if dir == 1 {
+        if high > extPrice {
+            extPrice = high
+            extBar = bar_index
+            line.set_xy2(leg, extBar, extPrice)
+        } else if extPrice - low > atr * reversal {
+            // The up leg is final; start a down leg from its high.
+            dir = -1
+            pivotPrice = extPrice
+            pivotBar = extBar
+            extPrice = low
+            extBar = bar_index
+            leg = line.new(pivotBar, pivotPrice, extBar, extPrice, color = color.accent, width = 2)
+        }
+    } else {
+        if low < extPrice {
+            extPrice = low
+            extBar = bar_index
+            line.set_xy2(leg, extBar, extPrice)
+        } else if high - extPrice > atr * reversal {
+            dir = 1
+            pivotPrice = extPrice
+            pivotBar = extBar
+            extPrice = high
+            extBar = bar_index
+            leg = line.new(pivotBar, pivotPrice, extBar, extPrice, color = color.accent, width = 2)
+        }
+    }
+}

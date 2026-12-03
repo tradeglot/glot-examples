@@ -1,0 +1,29 @@
+glot 0.3
+
+/// Fair value gaps (FVG): three-bar patterns where the first bar's high and the third bar's
+/// low do not overlap (bullish), or the first bar's low and the third bar's high do not
+/// (bearish). Gaps smaller than a fraction of ATR are skipped. Each gap is drawn as a box.
+///
+/// Category: Structure
+/// Level: Intermediate
+/// Features: history with [2], box.new with a fixed width into the future, an ATR filter
+indicator "Fair value gaps" (overlay = true)
+
+input minSize = 0.3 (title = "Smallest gap in ATRs", min = 0, step = 0.05)
+input boxBars = 20 (title = "Box length in bars", min = 1)
+
+let atr = ta.atr(14)
+let high2 = high[2]
+let low2 = low[2]
+
+let bullGap = low - high2
+let bearGap = low2 - high
+let bullish = bullGap > atr * minSize
+let bearish = bearGap > atr * minSize
+
+if bullish {
+    box.new(bar_index - 2, low, bar_index + boxBars, high2, border_color = color.up, bgcolor = color.with_alpha(color.up, 0.15))
+}
+if bearish {
+    box.new(bar_index - 2, low2, bar_index + boxBars, high, border_color = color.down, bgcolor = color.with_alpha(color.down, 0.15))
+}
