@@ -1,0 +1,42 @@
+glot 0.3
+
+/// Daily range statistics: today's high-low range so far against the average daily range
+/// (ADR) of recent days, shown in a corner table and as ADR lines projected from today's open.
+///
+/// Category: Dashboards
+/// Level: Intermediate
+/// Features: data.series D1, resetting var state at a new UTC day, table with str.format
+indicator "Daily range stats" (overlay = true)
+
+input days = 10 (title = "Days in the average", min = 1)
+
+let d1 = data.series(symbol, D1)
+let adr = ta.sma(d1.high - d1.low, days)       // average range of closed days
+let newDay = time.hour(time) == 0 and time.minute(time) == 0
+
+var dayOpen: float? = na
+var dayHigh = high
+var dayLow = low
+if newDay or dayOpen is na {
+    dayOpen = open
+    dayHigh = high
+    dayLow = low
+} else {
+    dayHigh = math.max(dayHigh, high)
+    dayLow = math.min(dayLow, low)
+}
+let todayRange = dayHigh - dayLow
+let used = todayRange / adr * 100
+
+plot(dayOpen + adr, "open + ADR", color = color.up, style = step)
+plot(dayOpen - adr, "open - ADR", color = color.down, style = step)
+
+var t = table.new(bottom_right, 2, 3, border_width = 1)
+if bar_state.is_last {
+    table.cell(t, 0, 0, "ADR")
+    table.cell(t, 1, 0, str.format("{:.2f}", adr))
+    table.cell(t, 0, 1, "Today")
+    table.cell(t, 1, 1, str.format("{:.2f}", todayRange))
+    table.cell(t, 0, 2, "Used")
+    table.cell(t, 1, 2, str.format("{:.0f}%", used))
+}

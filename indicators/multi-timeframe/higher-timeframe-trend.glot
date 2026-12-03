@@ -1,0 +1,23 @@
+glot 0.3
+
+/// Higher-timeframe trend filter: an EMA computed on 1-hour and on 4-hour bars, shown on the
+/// chart. Bars are colored only when the close is on the same side of both averages.
+///
+/// Category: Multi-timeframe
+/// Level: Intermediate
+/// Features: data.series for two timeframes, ta.ema stepping on higher-timeframe bars, barcolor
+indicator "Higher-timeframe trend" (overlay = true)
+
+input len = 50 (title = "EMA length", min = 1)
+
+let h1 = data.series(symbol, H1)      // closed 1-hour bars only (look-ahead off)
+let h4 = data.series(symbol, H4)
+let emaH1 = ta.ema(h1.close, len)
+let emaH4 = ta.ema(h4.close, len)
+
+let bullish = close > emaH1 and close > emaH4
+let bearish = close < emaH1 and close < emaH4
+
+plot(emaH1, "EMA 1h", color = color.accent, style = step)
+plot(emaH4, "EMA 4h", color = color.neutral, style = step, linewidth = 2)
+barcolor(bullish ? color.up : bearish ? color.down : na)

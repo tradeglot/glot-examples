@@ -1,0 +1,55 @@
+glot 0.3
+
+/// A trend dashboard: a table in the chart corner with, for the chart, 1-hour, 4-hour and
+/// daily bars, whether the close is above its EMA and the RSI value. For reading at a glance;
+/// it gives no signals.
+///
+/// Category: Dashboards
+/// Level: Intermediate
+/// Features: table.new, table.cell, str.format, a helper that returns text, bar_state.is_last
+indicator "Trend dashboard" (overlay = true)
+
+input emaLen = 50 (title = "EMA length", min = 1)
+input rsiLen = 14 (title = "RSI length", min = 2)
+
+let h1 = data.series(symbol, H1)
+let h4 = data.series(symbol, H4)
+let d1 = data.series(symbol, D1)
+
+let emaChart = ta.ema(close, emaLen)
+let emaH1 = ta.ema(h1.close, emaLen)
+let emaH4 = ta.ema(h4.close, emaLen)
+let emaD1 = ta.ema(d1.close, emaLen)
+let rsiChart = ta.rsi(close, rsiLen)
+let rsiH1 = ta.rsi(h1.close, rsiLen)
+let rsiH4 = ta.rsi(h4.close, rsiLen)
+let rsiD1 = ta.rsi(d1.close, rsiLen)
+
+fn trend_text(c: float, e: float) -> string {
+    e is na ? "n/a" : c > e ? "up" : "down"
+}
+fn trend_color(c: float, e: float) -> color {
+    e is na ? color.neutral : c > e ? color.up : color.down
+}
+fn rsi_text(r: float) -> string {
+    r is na ? "n/a" : str.format("{:.1f}", r)
+}
+
+var t = table.new(top_right, 3, 5, border_width = 1)
+if bar_state.is_last {
+    table.cell(t, 0, 0, "Timeframe")
+    table.cell(t, 1, 0, "Trend")
+    table.cell(t, 2, 0, "RSI")
+    table.cell(t, 0, 1, "Chart")
+    table.cell(t, 1, 1, trend_text(close, emaChart), bgcolor = trend_color(close, emaChart))
+    table.cell(t, 2, 1, rsi_text(rsiChart))
+    table.cell(t, 0, 2, "1h")
+    table.cell(t, 1, 2, trend_text(h1.close, emaH1), bgcolor = trend_color(h1.close, emaH1))
+    table.cell(t, 2, 2, rsi_text(rsiH1))
+    table.cell(t, 0, 3, "4h")
+    table.cell(t, 1, 3, trend_text(h4.close, emaH4), bgcolor = trend_color(h4.close, emaH4))
+    table.cell(t, 2, 3, rsi_text(rsiH4))
+    table.cell(t, 0, 4, "1D")
+    table.cell(t, 1, 4, trend_text(d1.close, emaD1), bgcolor = trend_color(d1.close, emaD1))
+    table.cell(t, 2, 4, rsi_text(rsiD1))
+}
