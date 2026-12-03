@@ -1,6 +1,10 @@
 glot 0.3
 
 /// MACD line, signal line and histogram.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: a struct result (line, signal, hist), per-bar colors
 indicator "MACD"
 
 input fastLen = 12 (min = 1)

@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check every example program.
 
-  python3 scripts/check_examples.py                  # every .glot file parses with the Glot grammar
+  python3 scripts/check_examples.py                  # header rules and the Glot grammar
   python3 scripts/check_examples.py --glot PATH      # also check, run or backtest it with that glot tool
+  python3 scripts/check_examples.py --only supertrend --glot PATH   # files whose path contains a word
 
 The grammar and the EBNF-to-Lark translation come from vendor/glot-spec/ (a copy of the public
-glot-spec repository). Needs `pip install lark`.
+glot-spec repository). Header rules: scripts/examples_meta.py. Needs `pip install lark`.
 """
 from __future__ import annotations
 
@@ -16,7 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from examples_meta import ROOT, example_files, read
+
 VENDOR = ROOT / "vendor" / "glot-spec"
 DATA = ROOT / "data" / "synthetic-m15.csv"
 
@@ -28,23 +30,23 @@ def load_checker():
     return mod
 
 
-def run_tool(glot: str, path: Path) -> str | None:
-    kind = "strategy" if any(l.startswith("strategy ") for l in path.read_text().splitlines()) else "indicator"
+def run_tool(glot: str, path: Path, kind: str) -> str | None:
     steps = [[glot, "check", str(path)]]
-    if kind == "strategy":
+    if kind in ("strategy", "expert"):
         steps.append([glot, "backtest", str(path), "--data", str(DATA), "--no-costs", "--at", "0"])
     else:
         steps.append([glot, "run", str(path), "--data", str(DATA)])
     for cmd in steps:
         p = subprocess.run(cmd, capture_output=True, text=True)
         if p.returncode:
-            return f"`{' '.join(cmd[1:2])}` failed: {(p.stderr or p.stdout).strip()[:300]}"
+            return f"`{cmd[1]}` failed: {(p.stderr or p.stdout).strip()[:300]}"
     return None
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--glot", help="path to a glot tool; runs each example too")
+    ap.add_argument("--only", help="check only files whose path contains this text")
     a = ap.parse_args()
     try:
         from lark import Lark
@@ -55,23 +57,25 @@ def main() -> int:
     mod = load_checker()
     grammar = mod.ebnf_to_lark((VENDOR / "grammar.ebnf").read_text(encoding="utf-8"))
     parser = Lark(grammar, start="file", parser="earley", lexer="dynamic", ambiguity="resolve")
-    files = sorted(p for p in ROOT.rglob("*.glot") if "vendor" not in p.parts)
+    files = [f for f in example_files() if not a.only or a.only in f.as_posix()]
     failed = 0
     for f in files:
         rel = f.relative_to(ROOT)
+        example, problems = read(f)
         try:
             parser.parse(mod.preprocess(f.read_text(encoding="utf-8")))
         except LarkError as exc:
-            failed += 1
-            print(f"{rel}: does not parse: {str(exc).strip().splitlines()[0]}")
-            continue
-        if a.glot:
-            problem = run_tool(a.glot, f)
+            problems.append(f"does not parse: {str(exc).strip().splitlines()[0]}")
+        if a.glot and example and not problems:
+            problem = run_tool(a.glot, f, example.kind)
             if problem:
-                failed += 1
-                print(f"{rel}: {problem}")
+                problems.append(problem)
+        if problems:
+            failed += 1
+            for p in problems:
+                print(f"{rel}: {p}")
     print(f"check_examples: {len(files) - failed}/{len(files)} examples pass"
-          + ("" if a.glot else " (grammar only)"))
+          + ("" if a.glot else " (header and grammar only)"))
     return 1 if failed else 0
 
 

@@ -1,7 +1,12 @@
 glot 0.3
 
 /// Buys when the fast SMA crosses over the slow SMA and exits on the cross back.
-/// Risks 1% of equity per trade with an ATR-based stop. An example, not a recommendation.
+/// Risks 1% of equity per trade with an ATR-based stop.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: trade.buy with risk_pct sizing and a stop, trade.close by id
 strategy "SMA cross" (overlay = true, fill = pine, account = netting)
 
 input fastLen = 10 (title = "Fast length", min = 1)

@@ -14,5 +14,46 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m venv .venv && .venv/bin/python -m pip install -q lark==1.3.1
-      - name: Every example parses with the Glot grammar
+      - name: Every example has the standard header and parses with the Glot grammar
         run: .venv/bin/python scripts/check_examples.py
+      - name: The README index matches the files
+        run: python3 scripts/build_index.py --check
+
+  # Runs every example on the Glot engine. The engine is not public yet, so this job needs the
+  # repository variable GLOT_ENGINE_REPO (owner/name) and a read-only secret GLOT_ENGINE_TOKEN.
+  # Without them (for example on pull requests from forks) it reports a notice and passes.
+  engine:
+    runs-on: ubuntu-latest
+    env:
+      ENGINE_REPO: ${{ vars.GLOT_ENGINE_REPO }}
+      HAS_TOKEN: ${{ secrets.GLOT_ENGINE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Engine access
+        id: access
+        run: |
+          if [ -n "$ENGINE_REPO" ] && [ "$HAS_TOKEN" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Engine runs skipped: GLOT_ENGINE_REPO or GLOT_ENGINE_TOKEN is not available to this workflow."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.access.outputs.ok == 'true'
+        with:
+          repository: ${{ vars.GLOT_ENGINE_REPO }}
+          token: ${{ secrets.GLOT_ENGINE_TOKEN }}
+          path: engine
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.access.outputs.ok == 'true'
+      - name: Build the glot tool
+        if: steps.access.outputs.ok == 'true'
+        run: cargo build -q --release -p glot-cli --manifest-path engine/Cargo.toml
+      - uses: actions/setup-python@v5
+        if: steps.access.outputs.ok == 'true'
+        with:
+          python-version: "3.12"
+      - name: Every example checks, runs or backtests on the engine
+        if: steps.access.outputs.ok == 'true'
+        run: |
+          python3 -m venv .venv && .venv/bin/python -m pip install -q lark==1.3.1
+          .venv/bin/python scripts/check_examples.py --glot engine/target/release/glot
