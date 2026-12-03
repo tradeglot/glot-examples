@@ -1,0 +1,19 @@
+glot 0.3
+
+/// Historical volatility: the standard deviation of log returns, scaled to a year and shown in
+/// percent. Set "Bars per year" to match the chart (for 15-minute bars traded around the
+/// clock: 4 × 24 × 365 = 35,040).
+///
+/// Category: Volatility
+/// Level: Intermediate
+/// Features: math.log, math.sqrt, history with [1]
+indicator "Historical volatility"
+
+input len = 20 (title = "Length", min = 2)
+input barsPerYear = 35040 (title = "Bars per year", min = 1)
+
+let prevClose = close[1]
+let logReturn = math.log(close / prevClose)
+let hv = ta.stdev(logReturn, len) * math.sqrt(barsPerYear) * 100
+
+plot(hv, "HV %", color = color.accent)

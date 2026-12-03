@@ -1,0 +1,24 @@
+glot 0.3
+
+/// Two Bollinger readings in one pane: %B (where the close sits between the bands, 0 to 1)
+/// and bandwidth (band width as a percent of the middle line). Low bandwidth means a quiet market.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ratios of prices (unitless), several hlines
+indicator "Bollinger %B and bandwidth"
+
+input len = 20 (title = "Length", min = 2)
+input mult = 2.0 (title = "Width in standard deviations", min = 0.5)
+
+let basis = ta.sma(close, len)
+let dev = ta.stdev(close, len) * mult
+let upper = basis + dev
+let lower = basis - dev
+let percentB = (close - lower) / (upper - lower)
+let bandwidth = (upper - lower) / basis * 100
+
+plot(percentB, "%B", color = color.accent)
+plot(bandwidth, "bandwidth %", color = color.neutral)
+hline(1.0, "upper band")
+hline(0.0, "lower band")

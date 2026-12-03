@@ -1,0 +1,14 @@
+glot 0.3
+
+/// Accumulation/distribution line: a running total of volume weighted by where each bar
+/// closes within its range. A rising line while price is flat hints at quiet buying.
+///
+/// Category: Volume
+/// Level: Beginner
+/// Features: ta.cum of a computed series, guarding a zero range
+indicator "Accumulation/distribution"
+
+let location = high == low ? 0.0 : ((close - low) - (high - close)) / (high - low)
+let ad = ta.cum(location * volume)
+
+plot(ad, "A/D", color = color.accent)

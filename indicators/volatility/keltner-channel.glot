@@ -1,0 +1,21 @@
+glot 0.3
+
+/// Keltner channel: an exponential moving average with bands a multiple of the Average True
+/// Range away. Wider when bars are large, narrower when the market is quiet.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ta.ema, ta.atr, price plus a distance, fill
+indicator "Keltner channel" (overlay = true)
+
+input len = 20 (title = "EMA length", min = 1)
+input atrLen = 10 (title = "ATR length", min = 1)
+input mult = 2.0 (title = "ATR multiplier", min = 0.1, step = 0.1)
+
+let mid = ta.ema(close, len)
+let width = ta.atr(atrLen) * mult
+
+let up = plot(mid + width, "upper", color = color.up)
+let lo = plot(mid - width, "lower", color = color.down)
+plot(mid, "middle", color = color.accent)
+fill(up, lo, color = color.with_alpha(color.accent, 0.06))

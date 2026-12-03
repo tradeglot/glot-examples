@@ -1,0 +1,23 @@
+glot 0.3
+
+/// Money flow index (MFI): a volume-weighted RSI. Money flow is typical price × volume; it
+/// counts as positive when the typical price rose and negative when it fell.
+///
+/// Category: Volume
+/// Level: Intermediate
+/// Features: sums over a window from ta.sma × length, division by zero giving na
+indicator "Money flow index"
+
+input len = 14 (title = "Length", min = 1)
+
+let tp = hlc3
+let prevTp = tp[1]
+let flow = tp * volume
+let upFlow = ta.sma(tp > prevTp ? flow : 0.0, len) * len
+let downFlow = ta.sma(tp < prevTp ? flow : 0.0, len) * len
+let ratio = upFlow / downFlow                       // na when there was no down flow
+let mfi = ratio is na ? (upFlow > downFlow ? 100.0 : na) : 100 - 100 / (1 + ratio)
+
+plot(mfi, "MFI", color = color.accent)
+hline(80.0, "overbought")
+hline(20.0, "oversold")
