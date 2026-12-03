@@ -1,0 +1,60 @@
+glot 0.3
+
+/// Parabolic SAR (stop and reverse): dots that trail price and speed up as the trend makes
+/// new extremes. When price touches the dots the side flips. Built from the formula with var state.
+///
+/// Category: Trend
+/// Level: Advanced
+/// Features: several var values updated together, if / else chains, plot style circles
+indicator "Parabolic SAR" (overlay = true)
+
+input afStart = 0.02 (title = "Start step", min = 0.001, step = 0.001)
+input afStep = 0.02 (title = "Step increment", min = 0.001, step = 0.001)
+input afMax = 0.2 (title = "Maximum step", min = 0.01, step = 0.01)
+
+let prevHigh = high[1]
+let prevLow = low[1]
+
+var isLong = true
+var sar: float? = na
+var ep = high        // extreme point: highest high of a long run, lowest low of a short run
+var af = 0.0         // acceleration factor
+
+if sar is na {
+    // Start on the second bar, long, from the first bar's low.
+    if prevLow is not na {
+        isLong = true
+        sar = prevLow
+        ep = high
+        af = afStart
+    }
+} else {
+    let last = sar ?? low
+    mut next = last + (ep - last) * af
+    if isLong {
+        next = math.min(next, prevLow)
+        if low < next {
+            isLong = false
+            next = ep
+            ep = low
+            af = afStart
+        } else if high > ep {
+            ep = high
+            af = math.min(af + afStep, afMax)
+        }
+    } else {
+        next = math.max(next, prevHigh)
+        if high > next {
+            isLong = true
+            next = ep
+            ep = high
+            af = afStart
+        } else if low < ep {
+            ep = low
+            af = math.min(af + afStep, afMax)
+        }
+    }
+    sar = next
+}
+
+plot(sar, "SAR", color = isLong ? color.up : color.down, style = circles)

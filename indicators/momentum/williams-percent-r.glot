@@ -1,0 +1,20 @@
+glot 0.3
+
+/// Williams %R: the close relative to the highest high of the last N bars, from 0 (at the
+/// high) to −100 (at the low). A mirror image of the fast stochastic.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: ta.highest, ta.lowest, hline with a fill
+indicator "Williams %R"
+
+input len = 14 (title = "Length", min = 1)
+
+let hh = ta.highest(high, len)
+let ll = ta.lowest(low, len)
+let wpr = (hh - close) / (hh - ll) * -100
+
+plot(wpr, "%R", color = color.accent)
+let top = hline(-20.0, "overbought")
+let bottom = hline(-80.0, "oversold")
+fill(top, bottom, color = color.with_alpha(color.accent, 0.06))

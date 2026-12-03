@@ -1,0 +1,25 @@
+glot 0.3
+
+/// Stochastic RSI: the stochastic formula applied to RSI instead of price. It shows where RSI
+/// sits inside its own recent range, so it moves faster than RSI.
+///
+/// Category: Momentum
+/// Level: Intermediate
+/// Features: chaining indicators (ta.highest of a computed series), smoothing with ta.sma
+indicator "Stochastic RSI"
+
+input rsiLen = 14 (title = "RSI length", min = 2)
+input stochLen = 14 (title = "Stochastic length", min = 1)
+input kSmooth = 3 (title = "%K smoothing", min = 1)
+input dLen = 3 (title = "%D length", min = 1)
+
+let r = ta.rsi(close, rsiLen)
+let hh = ta.highest(r, stochLen)
+let ll = ta.lowest(r, stochLen)
+let k = ta.sma((r - ll) / (hh - ll) * 100, kSmooth)
+let d = ta.sma(k, dLen)
+
+plot(k, "%K", color = color.up)
+plot(d, "%D", color = color.down)
+hline(80.0, "upper")
+hline(20.0, "lower")

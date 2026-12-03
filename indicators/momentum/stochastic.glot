@@ -1,0 +1,27 @@
+glot 0.3
+
+/// Stochastic oscillator: where the close sits inside the high-low range of the last N bars,
+/// from 0 (at the low) to 100 (at the high). %K is smoothed, %D is the average of %K.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: ta.highest, ta.lowest, division that gives na on a flat range, fill between hlines
+indicator "Stochastic"
+
+input kLen = 14 (title = "%K length", min = 1)
+input kSmooth = 3 (title = "%K smoothing", min = 1)
+input dLen = 3 (title = "%D length", min = 1)
+input upper = 80.0 (title = "Overbought", min = 50, max = 100)
+input lower = 20.0 (title = "Oversold", min = 0, max = 50)
+
+let hh = ta.highest(high, kLen)
+let ll = ta.lowest(low, kLen)
+let rawK = (close - ll) / (hh - ll) * 100     // na when the range is flat
+let k = ta.sma(rawK, kSmooth)
+let d = ta.sma(k, dLen)
+
+plot(k, "%K", color = color.up)
+plot(d, "%D", color = color.down)
+let ob = hline(upper, "overbought")
+let os = hline(lower, "oversold")
+fill(ob, os, color = color.with_alpha(color.accent, 0.06))

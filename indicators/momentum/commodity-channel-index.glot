@@ -1,0 +1,20 @@
+glot 0.3
+
+/// Commodity Channel Index (CCI): how far the typical price is from its average, measured in
+/// mean absolute deviations. Readings beyond ±100 mark unusually strong moves.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: hlc3, ta.sma, ta.dev (mean absolute deviation), per-bar colors
+indicator "Commodity Channel Index"
+
+input len = 20 (title = "Length", min = 2)
+input level = 100.0 (title = "Level", min = 10)
+
+let tp = hlc3
+let cci = (tp - ta.sma(tp, len)) / (ta.dev(tp, len) * 0.015)
+
+plot(cci, "CCI", color = cci > level ? color.up : cci < -level ? color.down : color.accent)
+hline(level, "upper")
+hline(0.0, "zero", linestyle = dotted)
+hline(-level, "lower")

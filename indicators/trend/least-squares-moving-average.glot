@@ -1,0 +1,26 @@
+glot 0.3
+
+/// Least squares moving average: the end point of a straight line fitted to the last N closes,
+/// with a channel one standard deviation wide. The slope of the fit colors the line.
+///
+/// Category: Trend
+/// Level: Intermediate
+/// Features: a rolling linear regression from running averages, bar_index as a series
+indicator "Least squares moving average" (overlay = true)
+
+input len = 50 (title = "Length", min = 3)
+input width = 2.0 (title = "Channel width in standard deviations", min = 0.5)
+
+// Fit close = a + b × x over the window, with x = bar_index.
+let x = bar_index * 1.0
+let meanX = ta.sma(x, len)
+let meanY = ta.sma(close, len)
+let meanXY = ta.sma(x * close, len)
+let meanXX = ta.sma(x * x, len)
+let slope = (meanXY - meanX * meanY) / (meanXX - meanX * meanX)
+let fitted = meanY + slope * (x - meanX)
+let dev = ta.stdev(close, len) * width
+
+plot(fitted, "LSMA", color = slope >= 0 ? color.up : color.down, linewidth = 2)
+plot(fitted + dev, "upper")
+plot(fitted - dev, "lower")

@@ -1,0 +1,50 @@
+glot 0.3
+
+/// Regular RSI divergence: price makes a lower low while RSI makes a higher low (bullish), or
+/// price makes a higher high while RSI makes a lower high (bearish). Swings are RSI pivots,
+/// so a divergence is only known `lookback` bars after the swing; marks appear at that bar.
+///
+/// Category: Momentum
+/// Level: Advanced
+/// Features: ta.pivotlow and ta.pivothigh on an indicator, var memory of the last swing, labels
+indicator "RSI divergence"
+
+input rsiLen = 14 (title = "RSI length", min = 2)
+input lookback = 5 (title = "Pivot bars on each side", min = 1)
+input maxGap = 60 (title = "Most bars between two swings", min = 5)
+
+let r = ta.rsi(close, rsiLen)
+let pl = ta.pivotlow(r, lookback, lookback)
+let ph = ta.pivothigh(r, lookback, lookback)
+let swingLow = low[lookback]     // price at the bar of the RSI pivot
+let swingHigh = high[lookback]
+
+var lastLowRsi: float? = na
+var lastLowPrice: float? = na
+var lastLowBar = 0
+var lastHighRsi: float? = na
+var lastHighPrice: float? = na
+var lastHighBar = 0
+
+mut bull = false
+mut bear = false
+if pl is not na {
+    let close_enough = bar_index - lastLowBar <= maxGap
+    bull = close_enough and swingLow < (lastLowPrice ?? swingLow) and pl > (lastLowRsi ?? 100)
+    lastLowRsi = pl
+    lastLowPrice = swingLow
+    lastLowBar = bar_index
+}
+if ph is not na {
+    let close_enough = bar_index - lastHighBar <= maxGap
+    bear = close_enough and swingHigh > (lastHighPrice ?? swingHigh) and ph < (lastHighRsi ?? 0)
+    lastHighRsi = ph
+    lastHighPrice = swingHigh
+    lastHighBar = bar_index
+}
+
+plot(r, "RSI", color = color.accent)
+hline(70.0, "overbought")
+hline(30.0, "oversold")
+plotshape(bull, title = "bullish divergence", shape = triangle_up, at = bottom, color = color.up)
+plotshape(bear, title = "bearish divergence", shape = triangle_down, at = top, color = color.down)

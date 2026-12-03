@@ -1,0 +1,21 @@
+glot 0.3
+
+/// Directional movement: +DI and −DI show which side is pushing, ADX shows how strong the
+/// trend is regardless of direction. The background is tinted while ADX is above a threshold.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: ta.dmi struct result (plus, minus, adx), hline, bgcolor
+indicator "ADX and DMI"
+
+input diLen = 14 (title = "DI length", min = 1)
+input adxLen = 14 (title = "ADX smoothing", min = 1)
+input threshold = 25.0 (title = "Trend threshold", min = 5, max = 60)
+
+let d = ta.dmi(diLen, adxLen)
+
+plot(d.plus, "+DI", color = color.up)
+plot(d.minus, "-DI", color = color.down)
+plot(d.adx, "ADX", color = color.accent, linewidth = 2)
+hline(threshold, "threshold")
+bgcolor(d.adx > threshold ? color.with_alpha(color.accent, 0.08) : na)

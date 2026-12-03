@@ -1,0 +1,32 @@
+glot 0.3
+
+/// A ribbon of six exponential moving averages. When they fan out in order the trend is
+/// strong; when they twist together the market is ranging. The area between the fastest
+/// and the slowest line is shaded by direction.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: several ta.ema calls, fill with a per-bar color, color.with_alpha
+indicator "Moving average ribbon" (overlay = true)
+
+input base = 8 (title = "Fastest length", min = 2)
+input stepLen = 8 (title = "Step between lengths", min = 1)
+
+let e1 = ta.ema(close, base)
+let e2 = ta.ema(close, base + stepLen)
+let e3 = ta.ema(close, base + stepLen * 2)
+let e4 = ta.ema(close, base + stepLen * 3)
+let e5 = ta.ema(close, base + stepLen * 4)
+let e6 = ta.ema(close, base + stepLen * 5)
+
+let bullish = e1 > e2 and e2 > e3 and e3 > e4 and e4 > e5 and e5 > e6
+let bearish = e1 < e2 and e2 < e3 and e3 < e4 and e4 < e5 and e5 < e6
+let shade = bullish ? color.with_alpha(color.up, 0.15) : bearish ? color.with_alpha(color.down, 0.15) : color.with_alpha(color.neutral, 0.08)
+
+let top = plot(e1, "EMA 1", color = color.up)
+plot(e2, "EMA 2")
+plot(e3, "EMA 3")
+plot(e4, "EMA 4")
+plot(e5, "EMA 5")
+let bottom = plot(e6, "EMA 6", color = color.down)
+fill(top, bottom, color = shade)

@@ -1,0 +1,30 @@
+glot 0.3
+
+/// Ichimoku cloud: conversion and base lines from mid-points of recent ranges, and a cloud
+/// projected forward. The lagging line is left out because it is drawn in the past.
+///
+/// Category: Trend
+/// Level: Intermediate
+/// Features: a user function, plot offset into the future, fill with a per-bar color
+indicator "Ichimoku cloud" (overlay = true)
+
+input convLen = 9 (title = "Conversion length", min = 1)
+input baseLen = 26 (title = "Base length", min = 1)
+input spanBLen = 52 (title = "Span B length", min = 1)
+input shift = 26 (title = "Cloud shift", min = 1)
+
+fn mid(len: int) -> float {
+    let lo = ta.lowest(low, len)
+    lo + (ta.highest(high, len) - lo) / 2
+}
+
+let conversion = mid(convLen)
+let base = mid(baseLen)
+let spanA = base + (conversion - base) / 2
+let spanB = mid(spanBLen)
+
+plot(conversion, "conversion", color = color.up)
+plot(base, "base", color = color.down)
+let a = plot(spanA, "span A", offset = shift)
+let b = plot(spanB, "span B", offset = shift)
+fill(a, b, color = spanA > spanB ? color.with_alpha(color.up, 0.12) : color.with_alpha(color.down, 0.12))
