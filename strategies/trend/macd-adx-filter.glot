@@ -1,0 +1,31 @@
+glot 0.3
+
+/// MACD crossovers, taken only while ADX shows a trend. Longs on a MACD cross above its
+/// signal, shorts on a cross below, each with an ATR stop and a target twice as far.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: two struct results (ta.macd, ta.dmi), a filter, stop and target as distances
+strategy "MACD with ADX filter" (overlay = false, fill = pine, account = netting)
+
+input adxMin = 20.0 (title = "Minimum ADX", min = 5, max = 60)
+input stopAtr = 2.0 (title = "Stop in ATRs", min = 0.5)
+
+let m = ta.macd(close, 12, 26, 9)
+let d = ta.dmi(14, 14)
+let atr = ta.atr(14)
+let crossUp = m.line crosses_over m.signal
+let crossDown = m.line crosses_under m.signal
+let trending = d.adx > adxMin
+
+if crossUp and trending and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * stopAtr * 2), reason = "macd_long")
+}
+if crossDown and trending and position.size == 0 {
+    trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * stopAtr * 2), reason = "macd_short")
+}
+
+plot(m.line, "MACD")
+plot(m.signal, "signal")
+plot(m.hist, "histogram", color = m.hist >= 0 ? color.up : color.down, style = histogram)

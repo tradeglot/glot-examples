@@ -1,0 +1,39 @@
+glot 0.3
+
+/// Exits on a trailing line that follows price up by a few ATRs and never moves down.
+/// Entries come from a simple EMA cross; the exit line starts three ATRs
+/// below the entry close and only ever moves up. The trade closes on the first bar that
+/// closes under the line. A fixed stop at the broker still caps the worst case.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Risk management
+/// Level: Intermediate
+/// Features: a ratchet kept in var, position.size, exit on a bar close, plot of the trail
+strategy "ATR trailing exit" (overlay = true, fill = pine, account = netting)
+
+input trailAtr = 3.0 (title = "Trail distance in ATRs", min = 0.5, step = 0.5)
+input stopAtr = 4.0 (title = "Hard stop in ATRs", min = 0.5, step = 0.5)
+
+let fast = ta.ema(close, 20)
+let slow = ta.ema(close, 50)
+let atr = ta.atr(14)
+let entrySignal = fast crosses_over slow
+let candidate = close - atr * trailAtr
+
+var trail: float? = na
+if position.size == 0 {
+    trail = na
+} else {
+    trail = math.max(trail ?? candidate, candidate)     // never moves down
+}
+
+if position.size != 0 and close < (trail ?? close) {
+    trade.close("L", reason = "trail_hit")
+}
+if entrySignal and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), id = "L", reason = "ema_cross_long")
+}
+
+plot(fast, "fast EMA", color = color.up)
+plot(slow, "slow EMA", color = color.neutral)
+plot(trail, "trailing exit", color = color.down, style = step, join = false)

@@ -1,0 +1,39 @@
+glot 0.3
+
+/// Bollinger band reversion: buys when the close comes back inside the lower band and sells
+/// when it comes back inside the upper band, then exits at the middle line. An ATR stop caps
+/// each loss; mean reversion loses in strong trends.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Mean reversion
+/// Level: Beginner
+/// Features: crosses_over a band, exits by id, position.side
+strategy "Bollinger reversion" (overlay = true, fill = pine, account = netting)
+
+input len = 20 (title = "Length", min = 2)
+input mult = 2.0 (title = "Width in standard deviations", min = 0.5)
+
+let basis = ta.sma(close, len)
+let dev = ta.stdev(close, len) * mult
+let upper = basis + dev
+let lower = basis - dev
+let atr = ta.atr(14)
+let backInsideLow = close crosses_over lower
+let backInsideHigh = close crosses_under upper
+
+if backInsideLow and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), id = "L", reason = "band_reentry_long")
+}
+if backInsideHigh and position.size == 0 {
+    trade.sell(size = risk_pct(1%), sl = dist.price(atr * 2), id = "S", reason = "band_reentry_short")
+}
+if position.side == buy and close >= basis {
+    trade.close("L", reason = "basis_reached")
+}
+if position.side == sell and close <= basis {
+    trade.close("S", reason = "basis_reached")
+}
+
+plot(upper, "upper")
+plot(basis, "basis")
+plot(lower, "lower")

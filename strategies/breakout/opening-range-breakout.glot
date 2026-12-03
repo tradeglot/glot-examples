@@ -1,0 +1,53 @@
+glot 0.3
+
+/// Opening range breakout: after the first bars from a chosen UTC hour, buys a close above
+/// the range or sells a close below it, once per day. The stop is the other side of the range
+/// and the target is a multiple of the range. Open trades close at a set hour.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Breakout
+/// Level: Intermediate
+/// Features: time-of-day state, one trade per day, level() stops, trade.close_all at a time
+strategy "Opening range breakout" (overlay = true, fill = pine, account = netting)
+
+input startHour = 7 (title = "Range start hour (UTC)", min = 0, max = 23)
+input rangeBars = 4 (title = "Bars in the range", min = 1)
+input exitHour = 20 (title = "Close trades at hour (UTC)", min = 0, max = 23)
+input targetMult = 1.5 (title = "Target in range sizes", min = 0.5, step = 0.5)
+
+let hour = time.hour(time)
+let starts = hour == startHour and time.minute(time) == 0
+
+var count = 0
+var rangeHigh = high
+var rangeLow = low
+var tradedToday = false
+
+if starts {
+    count = 1
+    rangeHigh = high
+    rangeLow = low
+    tradedToday = false
+} else if count > 0 and count < rangeBars {
+    count += 1
+    rangeHigh = math.max(rangeHigh, high)
+    rangeLow = math.min(rangeLow, low)
+}
+
+let ready = count >= rangeBars and not starts and hour < exitHour
+let size = rangeHigh - rangeLow
+if ready and not tradedToday and position.size == 0 {
+    if close > rangeHigh {
+        trade.buy(size = risk_pct(1%), sl = level(rangeLow), tp = dist.price(size * targetMult), reason = "orb_long")
+        tradedToday = true
+    } else if close < rangeLow {
+        trade.sell(size = risk_pct(1%), sl = level(rangeHigh), tp = dist.price(size * targetMult), reason = "orb_short")
+        tradedToday = true
+    }
+}
+if hour == exitHour and position.size != 0 {
+    trade.close_all(reason = "end_of_day")
+}
+
+plot(count >= rangeBars ? rangeHigh : na, "range high", color = color.up, style = step, join = false)
+plot(count >= rangeBars ? rangeLow : na, "range low", color = color.down, style = step, join = false)
