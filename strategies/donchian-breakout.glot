@@ -1,0 +1,27 @@
+glot 0.3
+
+/// Enters long on a close above the highest high of the last N bars, short on a close below
+/// the lowest low. Stop and target are distances measured in ATRs.
+/// An example, not a recommendation.
+strategy "Donchian breakout" (overlay = true, fill = pine, account = netting)
+
+input len = 40 (title = "Channel length", min = 5)
+input stopAtr = 2.0 (title = "Stop in ATRs", min = 0.5)
+input targetAtr = 3.0 (title = "Target in ATRs", min = 0.5)
+
+let upper = ta.highest(high, len)
+let lower = ta.lowest(low, len)
+let hi = upper[1]     // the channel of the previous bars, so the current bar can break it
+let lo = lower[1]
+
+let atr = ta.atr(14)
+
+if close > hi and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = "breakout_long")
+}
+if close < lo and position.size == 0 {
+    trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = "breakout_short")
+}
+
+plot(hi, "channel high")
+plot(lo, "channel low")

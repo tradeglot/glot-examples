@@ -1,0 +1,23 @@
+glot 0.3
+
+/// Buys when the fast SMA crosses over the slow SMA and exits on the cross back.
+/// Risks 1% of equity per trade with an ATR-based stop. An example, not a recommendation.
+strategy "SMA cross" (overlay = true, fill = pine, account = netting)
+
+input fastLen = 10 (title = "Fast length", min = 1)
+input slowLen = 30 (title = "Slow length", min = 2)
+
+let fast = ta.sma(close, fastLen)
+let slow = ta.sma(close, slowLen)
+
+let atr = ta.atr(14)
+
+if fast crosses_over slow and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), id = "L", reason = "sma_cross_up")
+}
+if fast crosses_under slow and position.side == buy {
+    trade.close("L", reason = "sma_cross_down")
+}
+
+plot(fast, "fast")
+plot(slow, "slow")

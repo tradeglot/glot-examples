@@ -1,0 +1,23 @@
+glot 0.3
+
+/// Buys when RSI leaves the oversold zone and closes when it reaches the middle.
+/// Mean reversion fails in strong trends; the stop limits each loss. An example, not a recommendation.
+strategy "RSI mean reversion" (overlay = false, fill = pine, account = netting)
+
+input len = 14 (title = "RSI length", min = 2)
+input lower = 30.0 (title = "Oversold", min = 5, max = 50)
+input exitLevel = 50.0 (title = "Exit level", min = 30, max = 70)
+
+let r = ta.rsi(close, len)
+
+let atr = ta.atr(14)
+
+if r crosses_over lower and position.size == 0 {
+    trade.buy(size = equity_pct(20%), sl = dist.price(atr * 2.5), id = "L", reason = "rsi_exit_oversold")
+}
+if r >= exitLevel and position.side == buy {
+    trade.close("L", reason = "rsi_mid")
+}
+
+plot(r, "rsi")
+plot(lower, "oversold")
