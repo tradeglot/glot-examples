@@ -35,7 +35,8 @@ jobs:
           if [ -n "$ENGINE_REPO" ] && [ "$HAS_TOKEN" = "true" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Engine runs skipped: GLOT_ENGINE_REPO or GLOT_ENGINE_TOKEN is not available to this workflow."
+            [ -n "$ENGINE_REPO" ] || echo "::notice::Engine runs skipped: the repository variable GLOT_ENGINE_REPO is not set."
+            [ "$HAS_TOKEN" = "true" ] || echo "::notice::Engine runs skipped: the secret GLOT_ENGINE_TOKEN is not available to this workflow."
           fi
       - uses: actions/checkout@v4
         if: steps.access.outputs.ok == 'true'
