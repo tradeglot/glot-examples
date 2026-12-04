@@ -1,0 +1,19 @@
+glot 0.3
+
+/// Donchian channel: the highest high and lowest low of the last N bars, and their middle.
+/// The basis of classic breakout systems.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ta.highest, ta.lowest, plot style step
+indicator "Donchian channel" (overlay = true)
+
+input len = 20 (title = "Length", min = 1)
+
+let upper = ta.highest(high, len)
+let lower = ta.lowest(low, len)
+
+let up = plot(upper, "upper", color = color.up, style = step)
+let lo = plot(lower, "lower", color = color.down, style = step)
+plot(lower + (upper - lower) / 2, "middle", color = color.neutral)
+fill(up, lo, color = color.with_alpha(color.accent, 0.05))

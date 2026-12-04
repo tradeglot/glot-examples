@@ -1,0 +1,26 @@
+glot 0.3
+
+/// RSI on three timeframes in one pane: the chart, 1 hour and 4 hours. When all three agree
+/// above or below 50, the momentum lines up across timeframes.
+///
+/// Category: Multi-timeframe
+/// Level: Intermediate
+/// Features: data.series, ta.rsi on higher-timeframe closes, bgcolor
+indicator "Multi-timeframe RSI"
+
+input len = 14 (title = "RSI length", min = 2)
+
+let h1 = data.series(symbol, H1)
+let h4 = data.series(symbol, H4)
+let rChart = ta.rsi(close, len)
+let rH1 = ta.rsi(h1.close, len)
+let rH4 = ta.rsi(h4.close, len)
+
+let allUp = rChart > 50 and rH1 > 50 and rH4 > 50
+let allDown = rChart < 50 and rH1 < 50 and rH4 < 50
+
+plot(rChart, "RSI chart", color = color.accent)
+plot(rH1, "RSI 1h", color = color.up, style = step)
+plot(rH4, "RSI 4h", color = color.down, style = step)
+hline(50.0, "middle", linestyle = dotted)
+bgcolor(allUp ? color.with_alpha(color.up, 0.08) : allDown ? color.with_alpha(color.down, 0.08) : na)

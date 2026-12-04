@@ -1,0 +1,34 @@
+glot 0.3
+
+/// Volatility squeeze breakout: waits for the Bollinger Bands to come back out of the Keltner
+/// channel after a squeeze, then trades in the direction of the close against the middle line.
+/// Stop and target are ATR distances.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Breakout
+/// Level: Intermediate
+/// Features: a state change between bars (squeeze on, then off), history of a bool
+strategy "Squeeze breakout" (overlay = true, fill = pine, account = netting)
+
+input len = 20 (title = "Length", min = 2)
+input stopAtr = 1.5 (title = "Stop in ATRs", min = 0.5)
+input targetAtr = 3.0 (title = "Target in ATRs", min = 0.5)
+
+let basis = ta.sma(close, len)
+let bbWidth = ta.stdev(close, len) * 2
+let atr = ta.atr(len)
+let squeezeOn = bbWidth < atr * 1.5
+let wasOn = squeezeOn[1]
+let released = wasOn and not squeezeOn
+
+if released and position.size == 0 {
+    if close > basis {
+        trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = "squeeze_long")
+    } else {
+        trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), tp = dist.price(atr * targetAtr), reason = "squeeze_short")
+    }
+}
+
+plot(basis + bbWidth, "upper band")
+plot(basis - bbWidth, "lower band")
+plotshape(squeezeOn, title = "squeeze", shape = circle, at = bottom, color = color.neutral, size = tiny)

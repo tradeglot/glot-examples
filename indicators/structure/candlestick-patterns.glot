@@ -1,0 +1,32 @@
+glot 0.3
+
+/// Three common candlestick patterns: engulfing (a body that covers the previous body),
+/// pin bars (a long wick at least twice the body) and inside bars (a range inside the
+/// previous range). Shapes mark the bar that completes each pattern.
+///
+/// Category: Structure
+/// Level: Beginner
+/// Features: candle anatomy (body, wicks), bool series, plotshape with text
+indicator "Candlestick patterns" (overlay = true)
+
+input wickRatio = 2.0 (title = "Pin bar: wick ÷ body", min = 1)
+
+let prevOpen = open[1]
+let prevClose = close[1]
+let prevHigh = high[1]
+let prevLow = low[1]
+let body = math.abs(close - open)
+let upperWick = high - math.max(open, close)
+let lowerWick = math.min(open, close) - low
+
+let bullEngulf = close > open and prevClose < prevOpen and close >= prevOpen and open <= prevClose
+let bearEngulf = close < open and prevClose > prevOpen and close <= prevOpen and open >= prevClose
+let bullPin = lowerWick >= body * wickRatio and upperWick < body
+let bearPin = upperWick >= body * wickRatio and lowerWick < body
+let inside = high < prevHigh and low > prevLow
+
+plotshape(bullEngulf, title = "bullish engulfing", shape = label_up, at = below_bar, color = color.up, text = "E", size = tiny)
+plotshape(bearEngulf, title = "bearish engulfing", shape = label_down, at = above_bar, color = color.down, text = "E", size = tiny)
+plotshape(bullPin, title = "bullish pin bar", shape = triangle_up, at = below_bar, color = color.up, size = tiny)
+plotshape(bearPin, title = "bearish pin bar", shape = triangle_down, at = above_bar, color = color.down, size = tiny)
+plotshape(inside, title = "inside bar", shape = square, at = above_bar, color = color.neutral, size = tiny)

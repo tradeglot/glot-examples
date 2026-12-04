@@ -1,0 +1,47 @@
+glot 0.3
+
+/// Fibonacci retracement of the latest swing: levels at 23.6%, 38.2%, 50%, 61.8% and 78.6%
+/// between the last confirmed swing high and swing low, redrawn when a new swing forms.
+///
+/// Category: Levels
+/// Level: Advanced
+/// Features: arrays of ratios and lines, for loops, line.new and line.delete
+indicator "Fibonacci retracement" (overlay = true)
+
+input strength = 10 (title = "Swing bars on each side", min = 2)
+
+let ph = ta.pivothigh(high, strength, strength)
+let pl = ta.pivotlow(low, strength, strength)
+
+var hiPrice: float? = na
+var hiBar = 0
+var loPrice: float? = na
+var loBar = 0
+var lines = array<Line>()
+let ratios = [0.0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0]
+
+if ph is not na {
+    hiPrice = ph
+    hiBar = bar_index - strength
+}
+if pl is not na {
+    loPrice = pl
+    loBar = bar_index - strength
+}
+
+let newSwing = ph is not na or pl is not na
+if newSwing and hiPrice is not na and loPrice is not na {
+    for i in 0..array.size(lines) {
+        line.delete(array.get(lines, i))
+    }
+    array.clear(lines)
+    let top = hiPrice ?? high
+    let bottom = loPrice ?? low
+    let upLeg = loBar < hiBar               // the swing went up: retrace down from the high
+    let start = math.min(hiBar, loBar)
+    for i in 0..array.size(ratios) {
+        let ratio = array.get(ratios, i)
+        let level = upLeg ? top - (top - bottom) * ratio : bottom + (top - bottom) * ratio
+        array.push(lines, line.new(start, level, bar_index, level, extend = right, color = color.accent, style = dashed))
+    }
+}

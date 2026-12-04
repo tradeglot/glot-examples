@@ -1,0 +1,17 @@
+glot 0.3
+
+/// Awesome oscillator: the gap between a 5-bar and a 34-bar average of the bar mid-point,
+/// drawn as columns. A column is blue when it is higher than the one before, orange when lower.
+///
+/// Category: Momentum
+/// Level: Beginner
+/// Features: hl2, plot style columns, comparing with the previous bar
+indicator "Awesome oscillator"
+
+input fastLen = 5 (title = "Fast length", min = 1)
+input slowLen = 34 (title = "Slow length", min = 2)
+
+let ao = ta.sma(hl2, fastLen) - ta.sma(hl2, slowLen)
+let prevAo = ao[1]
+
+plot(ao, "AO", color = ao >= prevAo ? color.up : color.down, style = columns)

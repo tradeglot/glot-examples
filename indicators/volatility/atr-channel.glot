@@ -1,6 +1,10 @@
 glot 0.3
 
 /// A channel around the close, sized by the Average True Range, and the bar range as a percent of it.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ta.atr, a user function, handling na
 indicator "ATR channel" (overlay = true)
 
 input len = 14 (title = "ATR length", min = 1)

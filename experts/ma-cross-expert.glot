@@ -1,0 +1,45 @@
+glot 0.3
+
+/// The moving-average cross written as an expert (event-driven, like an MQL5 Expert Advisor)
+/// instead of a strategy: setup in on_init, the logic in on_bar for each closed 15-minute bar,
+/// and a closing step in on_deinit. One position at a time, long or short.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Experts
+/// Level: Intermediate
+/// Features: expert, on_init, on_bar(M15), on_deinit, program-level var, hedging account
+expert "MA cross expert" (account = hedging)
+
+input fastLen = 10 (title = "Fast SMA", min = 1)
+input slowLen = 30 (title = "Slow SMA", min = 2)
+input stopAtr = 2.0 (title = "Stop in ATRs", min = 0.5)
+
+var barsSeen = 0
+
+on_init {
+    barsSeen = 0
+}
+
+on_bar(M15) {
+    barsSeen += 1
+    let fast = ta.sma(close, fastLen)
+    let slow = ta.sma(close, slowLen)
+    let atr = ta.atr(14)
+    let crossUp = fast crosses_over slow
+    let crossDown = fast crosses_under slow
+
+    if crossUp {
+        trade.close_all(reason = "cross_up")
+        trade.buy(size = risk_pct(1%), sl = dist.price(atr * stopAtr), id = "long", reason = "ma_cross_long")
+    } else if crossDown {
+        trade.close_all(reason = "cross_down")
+        trade.sell(size = risk_pct(1%), sl = dist.price(atr * stopAtr), id = "short", reason = "ma_cross_short")
+    }
+
+    plot(fast, "fast SMA", color = color.up)
+    plot(slow, "slow SMA", color = color.down)
+}
+
+on_deinit(reason) {
+    trade.close_all(reason = "expert_stopped")
+}

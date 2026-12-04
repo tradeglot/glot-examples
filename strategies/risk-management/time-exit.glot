@@ -1,0 +1,32 @@
+glot 0.3
+
+/// Time-based exits: a trade that has not reached its target after N bars is closed, and no
+/// trade is kept past a daily cut-off hour. Entries are RSI crosses; the point is the exits.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Risk management
+/// Level: Beginner
+/// Features: position.bars_since_entry, time.hour, trade.close_all
+strategy "Time exit" (overlay = false, fill = pine, account = netting)
+
+input maxBars = 24 (title = "Close after N bars", min = 1)
+input cutoffHour = 21 (title = "Daily cut-off hour (UTC)", min = 0, max = 23)
+
+let r = ta.rsi(close, 14)
+let atr = ta.atr(14)
+let longSignal = r crosses_over 30.0
+let hour = time.hour(time)
+let tradingHours = hour >= 1 and hour < cutoffHour
+
+if longSignal and tradingHours and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), tp = dist.price(atr * 3), reason = "rsi_long")
+}
+if position.size != 0 and position.bars_since_entry >= maxBars {
+    trade.close_all(reason = "time_limit")
+}
+if position.size != 0 and hour >= cutoffHour {
+    trade.close_all(reason = "daily_cutoff")
+}
+
+plot(r, "RSI")
+hline(30.0, "oversold")

@@ -1,0 +1,20 @@
+glot 0.3
+
+/// Relative volume: each bar's volume divided by its recent average. Columns above the spike
+/// level are marked; a spike on a wide bar often shows where larger players acted.
+///
+/// Category: Volume
+/// Level: Beginner
+/// Features: ratios, columns colored by candle direction, plotshape on a condition
+indicator "Relative volume"
+
+input len = 20 (title = "Average length", min = 1)
+input spike = 2.0 (title = "Spike level", min = 1.1, step = 0.1)
+
+let rvol = volume / ta.sma(volume, len)
+let isSpike = rvol >= spike
+
+plot(rvol, "relative volume", color = close >= open ? color.up : color.down, style = columns)
+hline(1.0, "average", linestyle = dotted)
+hline(spike, "spike level")
+plotshape(isSpike, title = "spike", shape = diamond, at = top, color = color.accent, size = tiny)

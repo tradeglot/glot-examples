@@ -1,0 +1,40 @@
+glot 0.3
+
+/// An RSI expert on a hedging account: each signal opens its own position with its own id,
+/// so a long and a short can be open together. Longs close when RSI reaches the middle from
+/// below; shorts when it reaches the middle from above. A second order with the id of a
+/// position that is still open is rejected by the runtime, so each side holds at most one.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Experts
+/// Level: Intermediate
+/// Features: expert, hedging positions closed by id, crosses with a constant level
+expert "RSI band expert" (account = hedging)
+
+input len = 14 (title = "RSI length", min = 2)
+input lower = 30.0 (title = "Oversold", min = 5, max = 50)
+input upper = 70.0 (title = "Overbought", min = 50, max = 95)
+
+on_bar(M15) {
+    let r = ta.rsi(close, len)
+    let atr = ta.atr(14)
+    let leavesOversold = r crosses_over lower
+    let leavesOverbought = r crosses_under upper
+    let reachesMidUp = r crosses_over 50.0
+    let reachesMidDown = r crosses_under 50.0
+
+    if leavesOversold {
+        trade.buy(size = risk_pct(0.5%), sl = dist.price(atr * 2.5), id = "rsi_long", reason = "rsi_oversold_exit")
+    }
+    if leavesOverbought {
+        trade.sell(size = risk_pct(0.5%), sl = dist.price(atr * 2.5), id = "rsi_short", reason = "rsi_overbought_exit")
+    }
+    if reachesMidUp {
+        trade.close("rsi_long", reason = "rsi_mid")
+    }
+    if reachesMidDown {
+        trade.close("rsi_short", reason = "rsi_mid")
+    }
+
+    plot(r, "RSI")
+}

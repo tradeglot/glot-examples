@@ -1,0 +1,30 @@
+glot 0.3
+
+/// Kaufman adaptive moving average (KAMA): fast when price moves in a straight line, slow
+/// when it chops. The efficiency ratio (net move ÷ total path) sets the smoothing each bar.
+///
+/// Category: Trend
+/// Level: Intermediate
+/// Features: math.abs, a sum from ta.sma, a recursive average kept in var
+indicator "Kaufman adaptive moving average" (overlay = true)
+
+input erLen = 10 (title = "Efficiency length", min = 2)
+input fastLen = 2 (title = "Fast length", min = 1)
+input slowLen = 30 (title = "Slow length", min = 2)
+
+let netMove = math.abs(close - close[erLen])
+let path = ta.sma(math.abs(ta.change(close)), erLen) * erLen
+let er = netMove >= path ? 1.0 : netMove / path     // also covers a flat window (0 / 0)
+let fastSc = 2.0 / (fastLen + 1)
+let slowSc = 2.0 / (slowLen + 1)
+let sc = math.pow(er * (fastSc - slowSc) + slowSc, 2)
+
+var kama: float? = na
+if kama is na {
+    if path is not na { kama = close }
+} else {
+    let last = kama ?? close
+    kama = last + (close - last) * sc
+}
+
+plot(kama, "KAMA", color = color.accent, linewidth = 2)

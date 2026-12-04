@@ -1,6 +1,10 @@
 glot 0.3
 
 /// Bollinger Bands: a moving average with bands two standard deviations away.
+///
+/// Category: Volatility
+/// Level: Beginner
+/// Features: ta.sma, ta.stdev, fill between two plots
 indicator "Bollinger Bands" (overlay = true)
 
 input len = 20 (title = "Length", min = 2)

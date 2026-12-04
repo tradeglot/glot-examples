@@ -1,0 +1,51 @@
+glot 0.3
+
+/// Labels breaks of structure (BOS) and changes of character (CHoCH) at swing highs and lows.
+/// A close above the last swing high is a BOS when the trend was already up, or a CHoCH when
+/// it was down; the same for closes below the last swing low. Each break draws a line from the
+/// swing to the break.
+///
+/// Category: Structure
+/// Level: Intermediate
+/// Features: pivots, var trend state, line.new and label.new inside branches, bgcolor
+indicator "Market structure (BOS and CHoCH)" (overlay = true)
+
+input strength = 5 (title = "Swing bars on each side", min = 1)
+
+let ph = ta.pivothigh(high, strength, strength)
+let pl = ta.pivotlow(low, strength, strength)
+
+var swingHigh: float? = na
+var swingHighBar = 0
+var swingLow: float? = na
+var swingLowBar = 0
+var trend = 0                 // 1 up, -1 down, 0 not known yet
+
+if ph is not na {
+    swingHigh = ph
+    swingHighBar = bar_index - strength
+}
+if pl is not na {
+    swingLow = pl
+    swingLowBar = bar_index - strength
+}
+
+let hi = swingHigh ?? close
+let lo = swingLow ?? close
+let breaksUp = swingHigh is not na and close > hi
+let breaksDown = swingLow is not na and close < lo
+if breaksUp {
+    let word = trend == -1 ? "CHoCH" : "BOS"
+    line.new(swingHighBar, hi, bar_index, hi, color = color.up, style = dashed)
+    label.new(bar_index, hi, text = word, style = label_down, color = color.up, size = tiny)
+    trend = 1
+    swingHigh = na            // a level breaks once
+} else if breaksDown {
+    let word = trend == 1 ? "CHoCH" : "BOS"
+    line.new(swingLowBar, lo, bar_index, lo, color = color.down, style = dashed)
+    label.new(bar_index, lo, text = word, style = label_up, color = color.down, size = tiny)
+    trend = -1
+    swingLow = na
+}
+
+bgcolor(trend == 1 ? color.with_alpha(color.up, 0.05) : trend == -1 ? color.with_alpha(color.down, 0.05) : na)

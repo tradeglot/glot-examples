@@ -1,6 +1,10 @@
 glot 0.3
 
 /// Two exponential moving averages and the bars where the fast one crosses the slow one.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: inputs, ta.ema, crosses_over, plotshape
 indicator "EMA cross" (overlay = true)
 
 input fastLen = 9 (title = "Fast length", min = 1)

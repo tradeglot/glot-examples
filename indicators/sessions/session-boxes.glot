@@ -1,0 +1,77 @@
+glot 0.3
+
+/// Boxes around the Asian, London and New York sessions, each spanning that session's high
+/// and low as it builds. Hours are in UTC and fixed: adjust them by hand for daylight saving.
+///
+/// Category: Sessions
+/// Level: Intermediate
+/// Features: time.hour, a stateless helper function, box.new and box setters on kept handles
+indicator "Session boxes" (overlay = true)
+
+input asiaStart = 0 (title = "Asia start hour (UTC)", min = 0, max = 23, group = "Asia")
+input asiaEnd = 8 (title = "Asia end hour (UTC)", min = 0, max = 23, group = "Asia")
+input londonStart = 7 (title = "London start hour (UTC)", min = 0, max = 23, group = "London")
+input londonEnd = 16 (title = "London end hour (UTC)", min = 0, max = 23, group = "London")
+input nyStart = 13 (title = "New York start hour (UTC)", min = 0, max = 23, group = "New York")
+input nyEnd = 21 (title = "New York end hour (UTC)", min = 0, max = 23, group = "New York")
+
+/// True when hour `h` is inside [start, stop); handles windows that cross midnight.
+fn in_window(h: int, start: int, stop: int) -> bool {
+    start <= stop ? h >= start and h < stop : h >= start or h < stop
+}
+
+let h = time.hour(time)
+let inAsia = in_window(h, asiaStart, asiaEnd)
+let inLondon = in_window(h, londonStart, londonEnd)
+let inNy = in_window(h, nyStart, nyEnd)
+let wasAsia = inAsia[1]
+let wasLondon = inLondon[1]
+let wasNy = inNy[1]
+
+var asiaBox: Box? = na
+var asiaStartBar = 0
+var asiaHigh = high
+var asiaLow = low
+if inAsia and not wasAsia {
+    asiaStartBar = bar_index
+    asiaHigh = high
+    asiaLow = low
+    asiaBox = box.new(bar_index, high, bar_index, low, border_color = color.neutral, bgcolor = color.with_alpha(color.neutral, 0.10), text = "Asia")
+} else if inAsia {
+    asiaHigh = math.max(asiaHigh, high)
+    asiaLow = math.min(asiaLow, low)
+    box.set_lefttop(asiaBox, asiaStartBar, asiaHigh)
+    box.set_rightbottom(asiaBox, bar_index, asiaLow)
+}
+
+var londonBox: Box? = na
+var londonStartBar = 0
+var londonHigh = high
+var londonLow = low
+if inLondon and not wasLondon {
+    londonStartBar = bar_index
+    londonHigh = high
+    londonLow = low
+    londonBox = box.new(bar_index, high, bar_index, low, border_color = color.up, bgcolor = color.with_alpha(color.up, 0.08), text = "London")
+} else if inLondon {
+    londonHigh = math.max(londonHigh, high)
+    londonLow = math.min(londonLow, low)
+    box.set_lefttop(londonBox, londonStartBar, londonHigh)
+    box.set_rightbottom(londonBox, bar_index, londonLow)
+}
+
+var nyBox: Box? = na
+var nyStartBar = 0
+var nyHigh = high
+var nyLow = low
+if inNy and not wasNy {
+    nyStartBar = bar_index
+    nyHigh = high
+    nyLow = low
+    nyBox = box.new(bar_index, high, bar_index, low, border_color = color.down, bgcolor = color.with_alpha(color.down, 0.08), text = "New York")
+} else if inNy {
+    nyHigh = math.max(nyHigh, high)
+    nyLow = math.min(nyLow, low)
+    box.set_lefttop(nyBox, nyStartBar, nyHigh)
+    box.set_rightbottom(nyBox, bar_index, nyLow)
+}

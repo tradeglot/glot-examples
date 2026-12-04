@@ -1,0 +1,29 @@
+glot 0.3
+
+/// VWAP reversion: when price closes below the lower band (two volume-weighted standard
+/// deviations under the day's VWAP) with RSI oversold, it buys and aims back at the VWAP.
+/// Long only. The stop is an ATR distance.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Mean reversion
+/// Level: Intermediate
+/// Features: ta.vwap bands, combining two conditions, exit on a moving level
+strategy "VWAP reversion" (overlay = true, fill = pine, account = netting)
+
+input bandMult = 2.0 (title = "Band in standard deviations", min = 0.5)
+input rsiMax = 30.0 (title = "RSI below", min = 5, max = 50)
+
+let v = ta.vwap(hlc3, mult = bandMult)
+let r = ta.rsi(close, 14)
+let atr = ta.atr(14)
+let stretched = close < v.lower and r < rsiMax
+
+if stretched and position.size == 0 {
+    trade.buy(size = risk_pct(1%), sl = dist.price(atr * 2), id = "L", reason = "vwap_stretch_long")
+}
+if position.side == buy and close >= v.basis {
+    trade.close("L", reason = "vwap_reached")
+}
+
+plot(v.basis, "VWAP", color = color.accent)
+plot(v.lower, "lower band", color = color.up)

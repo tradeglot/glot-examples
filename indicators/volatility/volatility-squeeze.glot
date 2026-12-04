@@ -1,0 +1,27 @@
+glot 0.3
+
+/// Volatility squeeze: marks bars where the Bollinger Bands sit inside the Keltner channel,
+/// a sign of unusually quiet trading that often comes before a larger move. The columns show
+/// the close against the middle of the recent range, to hint at the side of the release.
+///
+/// Category: Volatility
+/// Level: Intermediate
+/// Features: combining two band indicators, bool series, plotshape at a fixed level
+indicator "Volatility squeeze"
+
+input len = 20 (title = "Length", min = 2)
+input bbMult = 2.0 (title = "Bollinger width (standard deviations)", min = 0.5)
+input kcMult = 1.5 (title = "Keltner width (ATRs)", min = 0.5)
+
+let basis = ta.sma(close, len)
+let bbWidth = ta.stdev(close, len) * bbMult
+let kcWidth = ta.atr(len) * kcMult
+let squeezeOn = bbWidth < kcWidth
+
+let rangeMid = (ta.highest(high, len) + ta.lowest(low, len)) / 2
+let centre = basis + (rangeMid - basis) / 2    // halfway between the two middles
+let momentum = close - centre
+let prevMomentum = momentum[1]
+
+plot(momentum, "momentum", color = momentum >= prevMomentum ? color.up : color.down, style = columns)
+plotshape(squeezeOn, title = "squeeze on", shape = circle, at = bottom, color = color.neutral, size = tiny)

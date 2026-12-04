@@ -1,0 +1,25 @@
+glot 0.3
+
+/// True strength index (TSI): price change smoothed twice by exponential averages, divided by
+/// the same smoothing of its absolute value. Ranges from −100 to 100 with a signal line.
+///
+/// Category: Momentum
+/// Level: Intermediate
+/// Features: double smoothing with ta.ema, a user function with a series parameter
+indicator "True strength index"
+
+input longLen = 25 (title = "Long length", min = 1)
+input shortLen = 13 (title = "Short length", min = 1)
+input signalLen = 13 (title = "Signal length", min = 1)
+
+fn double_ema(src: series<float>, a: int, b: int) -> series<float> {
+    ta.ema(ta.ema(src, a), b)
+}
+
+let change = ta.change(close)
+let tsi = double_ema(change, longLen, shortLen) / double_ema(math.abs(change), longLen, shortLen) * 100
+let signal = ta.ema(tsi, signalLen)
+
+plot(tsi, "TSI", color = color.up)
+plot(signal, "signal", color = color.down)
+hline(0.0, "zero", linestyle = dotted)

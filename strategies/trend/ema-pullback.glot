@@ -1,0 +1,30 @@
+glot 0.3
+
+/// Trades pullbacks in a trend: when the fast EMA is above the slow EMA, it buys the first
+/// close back above the fast EMA after price dipped below it. The stop goes under the recent
+/// low and the target is twice the risk. Long only, to keep it short.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Trend
+/// Level: Intermediate
+/// Features: a trend filter, crosses_over, a stop from ta.lowest, a target as a multiple of risk
+strategy "EMA pullback" (overlay = true, fill = pine, account = netting)
+
+input fastLen = 20 (title = "Fast EMA", min = 1)
+input slowLen = 100 (title = "Slow EMA", min = 2)
+input stopBars = 10 (title = "Stop below the low of N bars", min = 2)
+input reward = 2.0 (title = "Target in multiples of risk", min = 0.5, step = 0.5)
+
+let fast = ta.ema(close, fastLen)
+let slow = ta.ema(close, slowLen)
+let recentLow = ta.lowest(low, stopBars)
+let uptrend = fast > slow
+let reclaim = close crosses_over fast
+
+if uptrend and reclaim and position.size == 0 {
+    let risk = close - recentLow
+    trade.buy(size = risk_pct(1%), sl = level(recentLow), tp = dist.price(risk * reward), reason = "pullback_long")
+}
+
+plot(fast, "fast EMA", color = color.up)
+plot(slow, "slow EMA", color = color.neutral, linewidth = 2)

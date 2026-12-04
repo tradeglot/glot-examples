@@ -1,0 +1,18 @@
+glot 0.3
+
+/// On-balance volume (OBV): a running total that adds the bar's volume on an up close and
+/// subtracts it on a down close, with an average as a signal line.
+///
+/// Category: Volume
+/// Level: Beginner
+/// Features: ta.cum, nested ternaries, history with [1]
+indicator "On-balance volume"
+
+input signalLen = 20 (title = "Signal length", min = 1)
+
+let prevClose = close[1]
+let signedVolume = close > prevClose ? volume : close < prevClose ? -volume : 0.0
+let obv = ta.cum(signedVolume)
+
+plot(obv, "OBV", color = color.accent)
+plot(ta.ema(obv, signalLen), "signal", color = color.neutral)

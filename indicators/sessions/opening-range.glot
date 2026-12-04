@@ -1,0 +1,43 @@
+glot 0.3
+
+/// Opening range: the high and low of the first bars after a chosen UTC hour, carried
+/// through the rest of the day, with marks where the close first breaks out of it.
+///
+/// Category: Sessions
+/// Level: Intermediate
+/// Features: counting bars with var, resetting state at a time of day, step plots
+indicator "Opening range" (overlay = true)
+
+input startHour = 7 (title = "Range start hour (UTC)", min = 0, max = 23)
+input rangeBars = 4 (title = "Bars in the range", min = 1)
+
+let starts = time.hour(time) == startHour and time.minute(time) == 0
+
+var count = 0
+var rangeHigh: float? = na
+var rangeLow: float? = na
+var brokeUp = false
+var brokeDown = false
+
+if starts {
+    count = 1
+    rangeHigh = high
+    rangeLow = low
+    brokeUp = false
+    brokeDown = false
+} else if count > 0 and count < rangeBars {
+    count += 1
+    rangeHigh = math.max(rangeHigh ?? high, high)
+    rangeLow = math.min(rangeLow ?? low, low)
+}
+
+let ready = count >= rangeBars and not starts
+let upBreak = ready and not brokeUp and close > (rangeHigh ?? close)
+let downBreak = ready and not brokeDown and close < (rangeLow ?? close)
+if upBreak { brokeUp = true }
+if downBreak { brokeDown = true }
+
+plot(ready ? rangeHigh : na, "range high", color = color.up, style = step, join = false)
+plot(ready ? rangeLow : na, "range low", color = color.down, style = step, join = false)
+plotshape(upBreak, title = "break up", shape = triangle_up, at = below_bar, color = color.up)
+plotshape(downBreak, title = "break down", shape = triangle_down, at = above_bar, color = color.down)

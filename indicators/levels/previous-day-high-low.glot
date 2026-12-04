@@ -1,0 +1,15 @@
+glot 0.3
+
+/// Previous day high, low and close (PDH, PDL, PDC) as step lines, from the daily bars of
+/// the same symbol. With look-ahead off, a daily value appears only once that day has closed.
+///
+/// Category: Levels
+/// Level: Beginner
+/// Features: data.series on a higher timeframe, struct fields .high .low .close
+indicator "Previous day high and low" (overlay = true)
+
+let day = data.series(symbol, D1)   // the last closed daily bar
+
+plot(day.high, "previous day high", color = color.up, style = step)
+plot(day.low, "previous day low", color = color.down, style = step)
+plot(day.close, "previous day close", color = color.neutral, style = step)

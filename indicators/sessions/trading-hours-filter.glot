@@ -1,0 +1,19 @@
+glot 0.3
+
+/// A trading-hours filter: shades the bars inside a window of local hours in a chosen time
+/// zone, the same check a strategy uses to trade only in its session. Write the zone as a
+/// fixed offset such as "UTC+7".
+///
+/// Category: Sessions
+/// Level: Beginner
+/// Features: time.hour with a time zone, a string input, bgcolor
+indicator "Trading hours filter" (overlay = true)
+
+input tz = "UTC+7" (title = "Time zone")
+input fromHour = 14 (title = "From hour (local)", min = 0, max = 23)
+input toHour = 23 (title = "To hour (local)", min = 0, max = 24)
+
+let localHour = time.hour(time, tz)
+let inside = localHour >= fromHour and localHour < toHour
+
+bgcolor(inside ? color.with_alpha(color.accent, 0.08) : na)

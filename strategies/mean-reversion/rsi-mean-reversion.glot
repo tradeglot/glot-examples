@@ -1,7 +1,12 @@
 glot 0.3
 
 /// Buys when RSI leaves the oversold zone and closes when it reaches the middle.
-/// Mean reversion fails in strong trends; the stop limits each loss. An example, not a recommendation.
+/// Mean reversion fails in strong trends; the stop limits each loss.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Mean reversion
+/// Level: Beginner
+/// Features: equity_pct sizing, exit on a level
 strategy "RSI mean reversion" (overlay = false, fill = pine, account = netting)
 
 input len = 14 (title = "RSI length", min = 2)

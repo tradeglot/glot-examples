@@ -1,0 +1,28 @@
+glot 0.3
+
+/// Chandelier exit: a stop line hung a few ATRs below the highest high (for longs) or above
+/// the lowest low (for shorts). The side flips when the close crosses the active line.
+///
+/// Category: Volatility
+/// Level: Intermediate
+/// Features: var direction, history of the previous lines, conditional plots
+indicator "Chandelier exit" (overlay = true)
+
+input len = 22 (title = "Lookback", min = 1)
+input mult = 3.0 (title = "ATR multiplier", min = 0.5, step = 0.1)
+
+let atr = ta.atr(len) * mult
+let longStop = ta.highest(high, len) - atr
+let shortStop = ta.lowest(low, len) + atr
+let prevLongStop = longStop[1]
+let prevShortStop = shortStop[1]
+
+var dir = 1
+if close > prevShortStop {
+    dir = 1
+} else if close < prevLongStop {
+    dir = -1
+}
+
+plot(dir == 1 ? longStop : na, "long stop", color = color.up, style = step, join = false)
+plot(dir == -1 ? shortStop : na, "short stop", color = color.down, style = step, join = false)

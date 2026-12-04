@@ -1,0 +1,22 @@
+glot 0.3
+
+/// Hull moving average: a fast, smooth average built from three weighted moving averages.
+/// HMA(n) = WMA(2 × WMA(n / 2) − WMA(n), √n). The line is colored by its slope.
+/// The half and square-root lengths are inputs here, so every length stays a whole number.
+///
+/// Category: Trend
+/// Level: Beginner
+/// Features: ta.wma of a computed series, per-bar colors
+indicator "Hull moving average" (overlay = true)
+
+input halfLen = 8 (title = "Half length (n / 2)", min = 2)
+input rootLen = 4 (title = "Smoothing length (about √n)", min = 1)
+input src = close (title = "Source")
+
+let len = halfLen * 2
+let wmaHalf = ta.wma(src, halfLen)
+let raw = wmaHalf + (wmaHalf - ta.wma(src, len))    // 2 × WMA(n / 2) − WMA(n)
+let hma = ta.wma(raw, rootLen)
+let prevHma = hma[1]
+
+plot(hma, "HMA", color = hma >= prevHma ? color.up : color.down, linewidth = 2)

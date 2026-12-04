@@ -1,0 +1,30 @@
+glot 0.3
+
+/// Swing highs and lows: a bar whose high (or low) is the extreme of `strength` bars on each
+/// side. The latest swing levels are carried forward as lines, and each swing gets a label at
+/// the bar where it formed (it is confirmed `strength` bars later).
+///
+/// Category: Levels
+/// Level: Intermediate
+/// Features: ta.pivothigh, ta.pivotlow, var levels, label.new at an earlier bar
+indicator "Swing highs and lows" (overlay = true)
+
+input strength = 5 (title = "Bars on each side", min = 1)
+
+let ph = ta.pivothigh(high, strength, strength)
+let pl = ta.pivotlow(low, strength, strength)
+
+var lastHigh: float? = na
+var lastLow: float? = na
+
+if ph is not na {
+    lastHigh = ph
+    label.new(bar_index - strength, ph, text = "H", style = label_down, color = color.down, size = tiny)
+}
+if pl is not na {
+    lastLow = pl
+    label.new(bar_index - strength, pl, text = "L", style = label_up, color = color.up, size = tiny)
+}
+
+plot(lastHigh, "last swing high", color = color.down, style = step)
+plot(lastLow, "last swing low", color = color.up, style = step)

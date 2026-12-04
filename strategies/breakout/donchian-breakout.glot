@@ -2,7 +2,11 @@ glot 0.3
 
 /// Enters long on a close above the highest high of the last N bars, short on a close below
 /// the lowest low. Stop and target are distances measured in ATRs.
-/// An example, not a recommendation.
+/// An example for learning, not a recommendation. Trading involves risk of loss.
+///
+/// Category: Breakout
+/// Level: Beginner
+/// Features: long and short entries, stop and target as distances, history with [1]
 strategy "Donchian breakout" (overlay = true, fill = pine, account = netting)
 
 input len = 40 (title = "Channel length", min = 5)

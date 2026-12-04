@@ -1,0 +1,17 @@
+glot 0.3
+
+/// Chaikin money flow (CMF): over the last N bars, how much volume traded with the close near
+/// the high versus near the low. Above zero: buying pressure; below zero: selling pressure.
+///
+/// Category: Volume
+/// Level: Intermediate
+/// Features: a close location value from 1 to −1, sums from ta.sma, columns
+indicator "Chaikin money flow"
+
+input len = 20 (title = "Length", min = 1)
+
+let location = high == low ? 0.0 : ((close - low) - (high - close)) / (high - low)
+let cmf = ta.sma(location * volume, len) / ta.sma(volume, len)
+
+plot(cmf, "CMF", color = cmf >= 0 ? color.up : color.down, style = columns)
+hline(0.0, "zero", linestyle = dotted)
