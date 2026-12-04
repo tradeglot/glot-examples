@@ -78,7 +78,10 @@ def first_sentence(text: list[str]) -> str:
 
 
 def example_files() -> list[Path]:
-    return sorted(p for p in ROOT.rglob("*.glot") if "vendor" not in p.parts and ".venv" not in p.parts)
+    # Only the example folders: CI checks the engine out inside the repository, and its own
+    # test programs must not count as examples.
+    tops = ("indicators", "strategies", "experts")
+    return sorted(p for top in tops if (ROOT / top).is_dir() for p in (ROOT / top).rglob("*.glot"))
 
 
 def read(path: Path) -> tuple[Example | None, list[str]]:
