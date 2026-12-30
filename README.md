@@ -54,7 +54,7 @@ Strategies and experts also say in the header that they are an example, not a re
 
 <!-- index:start -->
 
-63 examples.
+64 examples.
 
 ### Indicators
 
@@ -97,6 +97,7 @@ Strategies and experts also say in the header that they are an example, not a re
 | [Keltner channel](indicators/volatility/keltner-channel.glot) | An exponential moving average with bands a multiple of the Average True Range away. | ta.ema, ta.atr, price plus a distance, fill | Beginner |
 | [Chandelier exit](indicators/volatility/chandelier-exit.glot) | A stop line hung a few ATRs below the highest high (for longs) or above the lowest low (for shorts). | var direction, history of the previous lines, conditional plots | Intermediate |
 | [Historical volatility](indicators/volatility/historical-volatility.glot) | The standard deviation of log returns, scaled to a year and shown in percent. | math.log, math.sqrt, history with [1] | Intermediate |
+| [Market phase](indicators/volatility/market-phase.glot) | Which way price drifts and whether its swings are widening or quiet. | math.sqrt, optional values, counters kept in var, background color, a table | Intermediate |
 | [Volatility squeeze](indicators/volatility/volatility-squeeze.glot) | Marks bars where the Bollinger Bands sit inside the Keltner channel, a sign of unusually quiet trading that often comes before a larger move. | combining two band indicators, bool series, plotshape at a fixed level | Intermediate |
 
 #### Volume
